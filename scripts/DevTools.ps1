@@ -11,8 +11,12 @@ function Get-TbrbDevTools {
  $vs=[IO.Path]::GetFullPath($VsInstallDirectory)
  $devcmd=Join-Path $vs 'Common7/Tools/VsDevCmd.bat'
  if(-not (Test-Path -LiteralPath $devcmd)){throw ('VsDevCmd.bat not found in '+$vs)}
- $lines=& $env:ComSpec /d /s /c ('""{0}" -no_logo -arch=x64 -host_arch=x64 >nul && set"' -f $devcmd)
- if($LASTEXITCODE){throw 'Could not initialize the Visual Studio x64 build environment.'}
+ # Windows PowerShell 5.1 re-quotes nested quotes for cmd.exe, which breaks
+ # paths with spaces. A temporary batch file keeps the quoting in cmd's hands.
+ $batch=Join-Path ([IO.Path]::GetTempPath()) ('tbrb-vsdevcmd-'+[Guid]::NewGuid().ToString('N')+'.cmd')
+ [IO.File]::WriteAllText($batch,(('@call "{0}" -no_logo -arch=x64 -host_arch=x64 >nul || exit /b 1'+"`r`n"+'@set'+"`r`n") -f $devcmd),[Text.Encoding]::Default)
+ try{$lines=& $env:ComSpec /d /c $batch;$failed=$LASTEXITCODE}finally{Remove-Item -LiteralPath $batch -Force -ErrorAction SilentlyContinue}
+ if($failed){throw 'Could not initialize the Visual Studio x64 build environment.'}
  foreach($line in $lines){if($line -match '^([^=]+)=(.*)$'){[Environment]::SetEnvironmentVariable($matches[1],$matches[2],'Process')}}
  function Resolve-TbrbTool([string]$command,[string]$fallback){
   $found=Get-Command $command -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1

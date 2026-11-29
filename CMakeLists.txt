@@ -30,6 +30,8 @@ set(BEATLESROCKBAND_SOURCES
     src/frame_trace.cpp
     src/gpu_wait.cpp
     src/physical_input.cpp
+    src/auto_strum.cpp
+    src/gameplay_detect.cpp
 )
 
 if(WIN32)

@@ -57,6 +57,10 @@ Controller presets are starting points: check and map the inputs for your partic
 
 Frets, strum and whammy work together. Keyboard whammy is digital; a mapped controller axis preserves its analog range. Beatlemania needs sufficient energy. Solo frets work in sections recognized by the game. Give the game window focus.
 
+### Auto-strum
+
+Check **Auto-strum (keyboard guitar)** in the launcher to play notes with the fret keys alone. During a song, each newly pressed fret also strums once; frets pressed within about 12 ms count as one chord. Menus, loading screens and the pause screen are not affected, so the select key does not also move the cursor. The strum keys still work. Auto-strum applies to the keyboard guitar only, not to drums or physical controllers, and takes effect the next time you start the game. Many players assign the frets to home-row keys such as **D F J K L** in **Edit controls**.
+
 ### Drums
 
 | Default keyboard input | Action |
