@@ -17,7 +17,7 @@ namespace BeatlesLauncher {
   FileDisplay path;
   Label status,volumeText;
   ComboBox resolution;
-  CheckBox fullscreen,performanceMode;
+  CheckBox fullscreen,performanceMode,autoStrum;
   GlassSlider volume;
   Button play,browse;
   Frets frets;Label controlsSummary;
@@ -25,7 +25,7 @@ namespace BeatlesLauncher {
   Process game;
   int validationGeneration;
   bool preview;
-  SleeveArt art;AeroPane body;Label heading,fileHint,resolutionLabel,instrumentTitle,volumeLabel,version,performanceHint;Button editControls,saves,logs,importDlc;
+  SleeveArt art;AeroPane body;Label heading,fileHint,resolutionLabel,instrumentTitle,volumeLabel,version,performanceHint,autoStrumHint;Button editControls,saves,logs,importDlc;
   protected override void LayoutContent(){
    if(version==null)return;ChromeLayout();int pad=S(22),gap=S(16);bool cover=ClientSize.Width>=S(960)&&ClientSize.Height>=S(600);
    art.Visible=cover;int aw=cover?Math.Min(S(380),ClientSize.Width*38/100):0;
@@ -45,6 +45,8 @@ namespace BeatlesLauncher {
    else{Place(resolution,0,y,bw,combo);y+=combo+S(8);Place(fullscreen,0,y,bw,S(34));y+=S(48);}
    Place(performanceMode,0,y,bw,S(32));y+=S(34);
    h=TextHeight(performanceHint,bw,24);Place(performanceHint,0,y,bw,h);y+=h+S(12);
+   Place(autoStrum,0,y,bw,S(32));y+=S(34);
+   h=TextHeight(autoStrumHint,bw,24);Place(autoStrumHint,0,y,bw,h);y+=h+S(12);
    Place(instrumentTitle,0,y,Math.Max(S(110),bw-S(165)),S(46));Place(editControls,bw-S(150),y+S(5),S(150),S(36));y+=S(56);
    int fw=Math.Min(S(325),bw);Place(frets,0,y,fw,(int)(fw*55f/325));y+=(int)(fw*55f/325)+S(8);
    h=TextHeight(controlsSummary,bw,44);Place(controlsSummary,0,y,bw,h);y+=h+S(12);
@@ -69,6 +71,9 @@ namespace BeatlesLauncher {
    performanceMode=new AeroCheckBox {Name="performanceMode",Text="Performance mode",Checked=settings.PerformanceMode,AccessibleDescription="Reduce shader compilation stalls during scene transitions. New effects may appear a few frames later. Applies on the next game start."};body.Controls.Add(performanceMode);
    performanceHint=AddLabel(body,"Smoother scene transitions. New effects may appear a few frames later. Applies on next start.",Rectangle.Empty,9,FontStyle.Regular,Muted);
    performanceMode.CheckedChanged+=PerformanceChanged;
+   autoStrum=new AeroCheckBox {Name="autoStrum",Text="Auto-strum (keyboard guitar)",Checked=settings.AutoStrum,AccessibleDescription="During songs, pressing a fret key also strums. Menus and the pause screen are not affected. Applies on the next game start."};body.Controls.Add(autoStrum);
+   autoStrumHint=AddLabel(body,"Play notes with the fret keys alone. Menus and pause are not affected. Applies on next start.",Rectangle.Empty,9,FontStyle.Regular,Muted);
+   autoStrum.CheckedChanged+=AutoStrumChanged;
    instrumentTitle=AddLabel(body,"Guitar",Rectangle.Empty,25,FontStyle.Regular,TextColor);
    editControls=MakeButton("Edit controls",Rectangle.Empty,false);editControls.Click+=EditControls;body.Controls.Add(editControls);
    frets=new Frets();body.Controls.Add(frets);
@@ -93,7 +98,7 @@ namespace BeatlesLauncher {
    frets.ColorOrder=drums?new[]{1,2,3,0,4}:new[]{0,1,2,3,4};
    var ids=drums?new[]{"red","yellow","blue","green","orange"}:new[]{"green","red","yellow","blue","orange"};
    if(physical){frets.KeyLabels=drums?new[]{"R","Y","B","G","Kick"}:new[]{"G","R","Y","B","O"};controlsSummary.Text=drums?"Drum controller · four pads and kick pedal\nSeparate instrument and device profiles in Edit controls.":"Guitar controller · custom device profile\nButtons, strum, whammy and Beatlemania in Edit controls.";}
-   else{frets.KeyLabels=ids.Select(k=>Kbd.Display(keys[k])).ToArray();controlsSummary.Text=drums?"Red · yellow · blue · green · kick\n"+Kbd.Display(keys["start"])+" pause · Beatlemania: complete a fill and hit green.":Kbd.Display(keys["strum_up"])+" / "+Kbd.Display(keys["strum_down"])+" strum · "+Kbd.Display(keys["whammy"])+" whammy\n"+Kbd.Display(keys["star_power"])+" Beatlemania · "+Kbd.Display(keys["start"])+" pause";}
+   else{frets.KeyLabels=ids.Select(k=>Kbd.Display(keys[k])).ToArray();controlsSummary.Text=drums?"Red · yellow · blue · green · kick\n"+Kbd.Display(keys["start"])+" pause · Beatlemania: complete a fill and hit green.":(settings.AutoStrum?"Frets strum by themselves in songs · ":"")+Kbd.Display(keys["strum_up"])+" / "+Kbd.Display(keys["strum_down"])+" strum · "+Kbd.Display(keys["whammy"])+" whammy\n"+Kbd.Display(keys["star_power"])+" Beatlemania · "+Kbd.Display(keys["start"])+" pause";}
    RefreshLayout();
    frets.Invalidate();
   }
@@ -113,6 +118,15 @@ namespace BeatlesLauncher {
    catch(Exception error) {
     performanceMode.CheckedChanged-=PerformanceChanged;settings.PerformanceMode=previous;performanceMode.Checked=previous;performanceMode.CheckedChanged+=PerformanceChanged;
     MessageBox.Show(this,"Could not save performance mode.\n\n"+error.Message,"Performance mode",MessageBoxButtons.OK,MessageBoxIcon.Error);
+   }
+  }
+  void AutoStrumChanged(object sender,EventArgs args) {
+   bool previous=settings.AutoStrum;settings.AutoStrum=autoStrum.Checked;
+   if(preview)return;
+   try {GameFiles.WriteJson(GameFiles.SettingsPath,settings);RefreshControls();}
+   catch(Exception error) {
+    autoStrum.CheckedChanged-=AutoStrumChanged;settings.AutoStrum=previous;autoStrum.Checked=previous;autoStrum.CheckedChanged+=AutoStrumChanged;
+    MessageBox.Show(this,"Could not save auto-strum.\n\n"+error.Message,"Auto-strum",MessageBoxButtons.OK,MessageBoxIcon.Error);
    }
   }
   static Label AddLabel(Control parent,string text,Rectangle box,float size,FontStyle style,Color color) {

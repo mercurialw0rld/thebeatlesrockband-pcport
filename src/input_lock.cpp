@@ -9,6 +9,7 @@
 #include "input_lock.h"
 #include "physical_input.h"
 #include "input_instrument.h"
+#include "auto_strum.h"
 REXCVAR_DECLARE(bool, keyboard_guitar);
 REXCVAR_DECLARE(bool, mnk_mode);
 REXCVAR_DEFINE_BOOL(trace_guitar_input, false, "Diagnostics", "Log keyboard guitar input changes");
@@ -43,6 +44,7 @@ REX_HOOK_RAW(__imp__XamInputGetState) {
  // -(RX + 1) / 2. A gamepad's centered RX=0 is already half a whammy.
  // The keyboard supplies a positive RX while held; the guitar rests at -1.
  state.gamepad.thumb_rx=DrumsSelected()?0:(int16_t(state.gamepad.thumb_rx)>0?INT16_MAX:INT16_MIN);
+ ApplyAutoStrum(state);
  if(REXCVAR_GET(trace_guitar_input)) {
   static int last_buttons=-1,last_whammy=0;
   const int buttons=uint16_t(state.gamepad.buttons),whammy=int16_t(state.gamepad.thumb_rx);

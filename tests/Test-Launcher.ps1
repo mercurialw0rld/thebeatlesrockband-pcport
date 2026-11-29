@@ -9,7 +9,7 @@ if(Test-Path -LiteralPath $OutputDirectory){throw 'Choose a new output directory
 & (Join-Path $projectRoot 'Build-Launcher.ps1') -OutputDirectory $OutputDirectory -GameBuildDirectory $GameBuildDirectory -VsInstallDirectory $VsInstallDirectory -CrtDirectory $CrtDirectory
 if($LASTEXITCODE){throw 'Launcher build failed'}
 $csc=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-$names=@('LauncherControlsTests','ControllerMappingTests','InstrumentUiTests','DlcUiTests','AeroPanePaintTests','PerformanceModeTests')
+$names=@('LauncherControlsTests','ControllerMappingTests','InstrumentUiTests','DlcUiTests','AeroPanePaintTests','PerformanceModeTests','AutoStrumTests')
 if($FixtureDirectory){$names+=@('DlcImporterTests','DlcLongPathTests')}
 foreach($name in $names){
  $exe=Join-Path $OutputDirectory ($name+'.exe')

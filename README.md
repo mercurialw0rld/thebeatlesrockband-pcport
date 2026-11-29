@@ -12,6 +12,7 @@ No original game executable, disc files, music, DLC, generated game C++, saves o
 ## Current features
 
 - Guitar and drums, with separate keyboard and physical-device profiles.
+- Optional keyboard **auto-strum**: during songs, pressing a fret key also strums; menus and pause are unaffected.
 - Controller button, D-pad and axis mapping, including analog guitar whammy.
 - English launcher with DPI-aware layout, scrollable compact views and DLC import.
 - TBRB custom packages using generic title FFFE07D1, verified against song metadata and matching chart/audio/Milo assets. Other game titles remain rejected.

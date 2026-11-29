@@ -15,6 +15,7 @@ namespace BeatlesLauncher {
   [DataMember] public int Height = 720;
   [DataMember] public bool Fullscreen = false;
   [DataMember] public bool PerformanceMode = true;
+  [DataMember] public bool AutoStrum = false;
   [DataMember] public int Volume = 100;
   [DataMember] public Dictionary<string,string> Keys = Controls.Defaults();
   [DataMember] public string InputDevice = "keyboard";
@@ -100,6 +101,7 @@ namespace BeatlesLauncher {
     "--window_width=" + settings.Width, "--window_height=" + settings.Height,
     "--fullscreen=" + settings.Fullscreen.ToString().ToLowerInvariant(),
     "--d3d12_nonblocking_pipeline_creation=" + settings.PerformanceMode.ToString().ToLowerInvariant(),
+    "--keyboard_auto_strum=" + settings.AutoStrum.ToString().ToLowerInvariant(),
     "--game_volume=" + Math.Max(0, Math.Min(100, settings.Volume))
    };
    args.AddRange(Controls.Arguments(instrument=="drums"?settings.DrumKeys:settings.Keys,instrument));
